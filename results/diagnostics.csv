@@ -1,0 +1,8 @@
+test,value,reading
+R squared,0.9818,share of the variation in ln(electricity) explained
+"VIF, passengers",1.1039,values above 5 suggest collinearity between the regressors
+Durbin-Watson,1.5175,values near 2 indicate no first-order autocorrelation
+"Breusch-Godfrey p, 2 lags",0.056,null hypothesis: no autocorrelation in the errors
+Breusch-Pagan p,0.202,null hypothesis: constant error variance
+Jarque-Bera p,0.7708,null hypothesis: normally distributed errors
+"Chow p, split at midpoint",0.1531,null hypothesis: stable coefficients

@@ -1,0 +1,29 @@
+@font-face { font-family: "Climate Crisis"; src: url(fonts/climate-crisis.woff2) format("woff2"); }
+:root { --paper: #92d3f5; --ink: #0d2747; --hot: #ff4f18; --thumb: var(--hot); }
+
+#title { grid-column: span 8; min-width: 0; font: 400 100px/1 "Climate Crisis", Impact, sans-serif; margin-inline: -.02em; }
+#title .line { display: flex; width: max-content; }
+#title .gap { width: .3em; }
+#title span[data-m] { transition: font-variation-settings .5s, color .3s; cursor: default; }
+#title span.now { color: var(--hot); }
+.cap { font-size: 1rem; min-height: 2.8em; }
+
+#load { padding-top: 26px; }
+#stack { width: 100%; height: 400px; overflow: visible; }
+#stack text { font-size: 16px; fill: var(--ink); }
+.under { margin-top: 26px; align-items: start; }
+.switches { display: flex; gap: 10px; flex-wrap: wrap; }
+.switches button { background: var(--hot); color: var(--ink); font-size: 1.125rem; }
+#crowd { background: #fff; }
+.switches button[aria-pressed=true] { background: none; box-shadow: inset 0 0 0 3px var(--ink); }
+.big { font-weight: 700; font-size: 1.5rem; line-height: 1.22; max-width: 34ch; }
+
+.navy { --ink: #d6f0ff; --paper: #0d2747; background: #0d2747; color: #d6f0ff; }
+#zip { width: 100%; height: 620px; }
+#zip text, #blur text { font-size: 16px; fill: var(--ink); }
+#blur { width: 100%; height: 400px; }
+#tests td { padding-block: .4rem; line-height: 1.25; }
+#tests td:last-child { padding-right: 0; }
+#tests td span { font-weight: 400; }
+
+@media (max-width: 800px) { #stack { height: 320px; } #zip { height: 520px; } #blur { height: 300px; } }

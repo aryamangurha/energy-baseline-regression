@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Baseline Regression and Savings Measurement | Aryaman Gurha</title>
+<meta name="description" content="Log-linear regression of monthly electricity consumption on synthetic airport data, with autocorrelation corrections, forecast validation and Monte Carlo tests of savings measurement.">
+<meta property="og:title" content="Energy Baseline Regression and Savings Measurement">
+<meta property="og:description" content="Log-linear regression of monthly electricity consumption on synthetic airport data, with autocorrelation corrections, forecast validation and Monte Carlo tests of savings measurement.">
+<meta property="og:image" content="https://aryamangurha.github.io/energy-baseline-regression/social.png">
+<meta property="og:url" content="https://aryamangurha.github.io/energy-baseline-regression/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2392d3f5'/><rect x='6' y='14' width='8' height='12' fill='%230d2747'/><rect x='18' y='6' width='8' height='20' fill='%23ff4f18'/></svg>">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#results">Skip to the results</a>
+<nav class="crumb wrap" aria-label="Site"><a data-home href="https://aryamangurha.github.io/">Aryaman Gurha</a> <a href="https://github.com/aryamangurha/energy-baseline-regression">Source code</a></nav>
+
+<header class="wrap">
+  <div class="intro">
+    <h1 id="title" aria-label="Energy Baseline Regression and Savings Measurement"></h1>
+    <div class="desc"><p>Estimates the expected electricity consumption of a hypothetical airport with a log-linear regression, then tests how reliably the model measures energy savings. All data are synthetic.</p><p class="cap" id="titleNote"></p></div>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="load">
+  <svg id="stack" role="img" aria-label="Monthly electricity consumption for 36 months, divided into base load, passenger load and cooling load."></svg>
+  <div class="cols under">
+    <div class="switches" style="grid-column: span 6">
+      <button id="heat" aria-pressed="false">Remove cooling load</button>
+      <button id="crowd" aria-pressed="false">Remove passenger load</button>
+    </div>
+    <p style="grid-column: 7 / -1" class="big" id="stackText" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="cols">
+    <div class="stack" style="grid-column: span 5">
+      <h2>Objective</h2>
+      <p class="lead">Assess whether a regression baseline can separate a real energy saving from normal changes in weather and passenger traffic.</p>
+      <p>Electricity consumption depends on cooling demand and activity. A baseline model estimates what consumption would have been without an efficiency measure, and the saving is the difference between that estimate and actual consumption.</p>
+    </div>
+    <div class="stack" style="grid-column: 7 / -1">
+      <h2>Data</h2>
+      <p>36 months of synthetic data, January 2023 to December 2025: electricity consumption, passenger volume and cooling degree-days above 24 °C. No operational data from any airport are used.</p>
+      <p>The data are generated from known coefficients with month-to-month correlation in the errors. Because the true values are known, the accuracy of the estimates can be measured directly.</p>
+    </div>
+  </div>
+  <h2 style="margin-top: clamp(40px, 4vw, 60px)">Methodology</h2>
+  <dl class="method">
+    <div><dt>Log-linear OLS regression</dt><dd>Log electricity is regressed on log passengers and cooling degree-days. The first 30 months are used for training and the last six for testing.</dd></div>
+    <div><dt>Newey-West standard errors</dt><dd>Heteroskedasticity and autocorrelation consistent (HAC) errors with two lags, applied to the same coefficients.</dd></div>
+    <div><dt>AR(1) feasible GLS</dt><dd>Estimates the correlation between consecutive errors and refits the model after removing it.</dd></div>
+    <div><dt>Model diagnostics</dt><dd>Tests for collinearity, autocorrelation, non-constant variance, non-normal errors and structural change.</dd></div>
+    <div><dt>Forecast validation</dt><dd>A six-month holdout and a walk-forward test that refits the model each month using past data only.</dd></div>
+    <div><dt>Monte Carlo trials</dt><dd>2,000 simulated histories to measure interval coverage and 4,000 per measurement period to find the minimum detectable saving.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap navy" id="results">
+  <h2>Results</h2>
+  <div class="cols" style="margin-top: 8px">
+    <div style="grid-column: span 6"><table class="facts">
+      <thead><tr><th>Model fit and forecast accuracy</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Training R², 30 months</td><td>98.2%</td></tr>
+        <tr><td>Six-month holdout CV-RMSE</td><td>3.84%</td></tr>
+        <tr><td>Walk-forward CV-RMSE</td><td>2.55%</td></tr>
+        <tr><td>Estimated saving in the holdout when the simulated saving is 4%</td><td>6.2%</td></tr>
+      </tbody></table></div>
+    <div style="grid-column: 7 / -1"><table class="facts">
+      <thead><tr><th>Coverage of nominal 95% intervals, 2,000 simulations</th><th>Coverage</th></tr></thead>
+      <tbody>
+        <tr><td>OLS</td><td>83.2%</td></tr>
+        <tr><td>Newey-West (HAC)</td><td>82.4%</td></tr>
+        <tr><td>AR(1) feasible GLS</td><td>89.8%</td></tr>
+      </tbody></table></div>
+  </div>
+  <p class="note">The model fits the data closely, but its confidence intervals are too narrow when errors are autocorrelated. AR(1) GLS improves coverage without reaching 95%. In this experiment, with 36 monthly observations, the Newey-West correction does not improve on OLS. CV-RMSE is the root mean squared error divided by mean consumption.</p>
+</section>
+
+<section class="wrap" id="coverage">
+  <div class="cols">
+    <div class="stack" style="grid-column: span 5">
+      <h2>Confidence interval coverage</h2>
+      <p>The true coefficient on log passengers is 0.45, so 10% more passengers raises consumption by about 4.4%. A well-calibrated 95% interval should contain 0.45 in 95% of repeated samples.</p>
+      <p>Each line is the interval from one simulated 36-month history. Orange intervals do not contain the true value.</p>
+      <fieldset class="pick" id="method"><legend>Estimation method</legend></fieldset>
+      <p><button id="again">Show the next 100 simulations</button></p>
+      <p class="big" id="tally" aria-live="polite"></p>
+    </div>
+    <div style="grid-column: 7 / -1"><svg id="zip" role="img" aria-label="One hundred simulated confidence intervals. Intervals that miss the true value are orange."></svg></div>
+  </div>
+</section>
+
+<section class="wrap navy">
+  <div class="cols">
+    <div class="stack" style="grid-column: span 5">
+      <h2>Minimum detectable saving</h2>
+      <p>An estimated saving includes the error of the baseline. The outline shows the estimates that would occur with no true saving. The orange area is the share of estimates that would be significant at the 5% level, one-sided.</p>
+      <div class="dial"><label for="real">True saving</label><output id="realOut"></output><input id="real" type="range" min="0" max="12" step="0.5" value="4"></div>
+      <fieldset class="pick" id="wait"><legend>Measurement period after the change</legend></fieldset>
+      <p class="big" id="proof" aria-live="polite"></p>
+      <p>At 80% power, the minimum detectable saving is 5.0% with 3 months of data, 4.6% with 6 months, 4.0% with 12 months and 4.5% with 24 months.</p>
+    </div>
+    <div style="grid-column: 7 / -1"><svg id="blur" role="img" aria-label="Sampling distribution of the estimated saving, compared with the distribution when there is no true saving."></svg></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="cols">
+    <div class="stack" style="grid-column: span 7">
+      <h2>Regression diagnostics</h2>
+      <table id="tests" class="facts"><tbody></tbody></table>
+    </div>
+    <div style="grid-column: 9 / -1" class="stack">
+      <h3>Estimated equation</h3>
+      <p id="eq"></p>
+      <h3>Interpretation</h3>
+      <p>The Breusch-Godfrey p-value is 0.056, so the test does not reject the absence of autocorrelation at the 5% level even though the data were generated with it. With 30 observations, the test has limited power.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap end navy">
+  <div class="cols">
+    <div class="stack" style="grid-column: span 6">
+      <h2>Limitations</h2>
+      <ul class="plain">
+        <li>All data are synthetic. The results describe the simulated data-generating process and not the performance of the model at an actual airport.</li>
+        <li>The model measures electricity consumption in MWh. It does not measure the electricity bill, which also depends on tariffs and demand charges.</li>
+        <li>The coverage results come from one design with 36 months and one error structure. They are not a general assessment of Newey-West methods.</li>
+        <li>The regression uses the same functional form that generated the data. Real buildings would add specification error, meter faults and changes in floor area.</li>
+      </ul>
+    </div>
+    <div class="stack" style="grid-column: 7 / -1">
+      <h2>Tools</h2>
+      <p>Python, NumPy, pandas, SciPy, statsmodels and pytest. This page is written in JavaScript, HTML and CSS and displays the output of the Python study.</p>
+      <h2>Reproducibility</h2>
+      <pre><code>pip install -r requirements.txt
+python study.py</code></pre>
+      <p>The synthetic data are stored in <code>data/synthetic_airport.csv</code> and outputs are written to <code>results/</code>. The random seeds are fixed, so the results are identical on each run.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><p>Aryaman Gurha. <a data-home href="https://aryamangurha.github.io/">All projects</a> <a href="https://github.com/aryamangurha/energy-baseline-regression">Source code</a></p><p>Student project for learning. Not investment advice.</p></footer>
+
+<script src="kit.js"></script><script src="data.js"></script><script src="page.js"></script>
+</body>
+</html>
